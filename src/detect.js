@@ -121,7 +121,9 @@ export function buildServerRegistrations({
   const python = detectPythonExecutable({ config, env, platform, home, fsExists });
   const licenseFile = config.licenseFile || env.ANSYSLMD_LICENSE_FILE || null;
 
-  const sharedEnv = {};
+  const sharedEnv = {
+    PYTHONUNBUFFERED: '1',
+  };
   if (ansys?.envVar && ansys?.root) {
     sharedEnv[ansys.envVar] = ansys.root;
   }

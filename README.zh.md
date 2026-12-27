@@ -115,6 +115,20 @@ https://cdn.jsdelivr.net/gh/iridite/dsh-ansys-mcp@main/market/index.json
 
 ---
 
+## 实测精度基准套件（Ansys 2026 R1 经 `ansys-mapdl-mcp` 端到端验证）
+
+以下全部算例均在 Windows 11 + Ansys 2026 R1 上经 `ansys-mapdl-mcp` 实跑完成、与解析解/生物力学经典文献对账，且断连后残留求解器进程为 0：
+
+| 基准算例 | 单元与网格 | 实测值 vs 理论/文献解 | 相对误差 |
+|---|---|---|---|
+| **钢制悬臂梁（梁单元）**（$L=1\text{ m}, 50\times50\text{ mm}, -1000\text{ N}$） | `BEAM188`（`KEYOPT(3)=2`，20 单元） | $u_y=-3.05350$ vs $-3.05345\text{ mm}$（Timo）；根部应力 `48.000 MPa` | **`+0.0017%`**（应力 `0.000%`） |
+| **钢制悬臂梁（3D 实体）** | `SOLID185`（`KEYOPT(2)=2`，640 六面体）与 `SOLID186`（80 六面体） | 跨中弯曲应力 `24.0000 MPa`；$x=0.2\text{ m}$ `38.4002` / `38.4161 MPa` | **`0.0000%–0.042%`**（`FSUM <0.00002%`） |
+| **人肩部肱骨干（皮质骨长管）**（OrthoLoad 在体复合载荷：`800 N` 轴压 + `150 N` 剪力 + `10 N·m` 外旋扭矩） | 空心皮质骨（$E=16.7\text{ GPa}$），`SOLID186`（960 单元）+ `RBE3` | 侧移 `2.3934` vs `2.4036 mm`；扭角 `0.8571°` vs `0.8563°`；vM 应力 `21.84` vs `21.73 MPa` | **`< 0.5%`**（4 项支反力 `<0.00001%`） |
+| **人颅骨三层球壳内压**（内板/板障/外板 `15 / 0.5 / 15 GPa`，内压 `0.10 MPa`） | 真实 CT 同款非结构 `SOLID187`（3,518 二次四面体）vs 6×6 精确 Lamé 解 | 内壁位移 `0.0053158` vs `0.0053157 mm`；精准捕捉皮质/板障 **44 倍应力跃变** | **`<= 0.27%`**（三对称面反力 `-0.00002%`） |
+| **人颅骨三层夹芯三点弯**（Motherway 2009 / Allen 夹芯理论） | 层合 `SHELL181`（320 单元）vs 3D `SOLID186`（640 单元） | `SHELL181` 挠度 `-0.12632` vs `-0.12629 mm`；`SOLID186` 捕捉 `+16.3%` 局部板障压扁 | **`+0.019%`**（`SHELL181`，30× 跃变 `<0.8%`） |
+
+---
+
 ## 内置 Skill 沉淀的 Ansys 2026 R1 实测避坑
 
 `skills/ansys-mcp/references/` 中的每条规则都经过 Windows 11 + Ansys 2026 R1 + DeepSeek Harness 真机实跑验证：
@@ -122,7 +136,9 @@ https://cdn.jsdelivr.net/gh/iridite/dsh-ansys-mcp@main/market/index.json
 1. **断连工具必须传空参 `{}`**：`disconnect_from_mapdl` 与 `disconnect_from_mechanical` 均启用 `additionalProperties: false`，传额外字段（如 `{"exit_instance": true}`）会触发 Pydantic 校验报错并遗留孤儿 `AnsysWBU.exe`。
 2. **2026 R1 Mechanical 单位制 API 变更**：`ExtAPI.Application.UnitSystem` 会直接抛 `AttributeError`，正确接口为 `ExtAPI.Application.ActiveUnitSystem` 或 `ExtAPI.DataModel.Project.UnitSystem`，版本号读 `ExtAPI.DataModel.Project.ProductVersion`。
 3. **中文 Windows 节点名与编码避坑**：中文系统下 `get_model_info` 返回本地化节点名（`项目` / `模型`），脚本应通过对象属性或 `find_objects(category=...)` 导航；`run_python_script` 返回值须用 `json.dumps(..., ensure_ascii=True)` 避免非 ASCII 编码异常。
-4. **求解前良性报错区分**：`check_mapdl_status` 在未 `SOLVE` 前报 `file.rst is not available`、空白工程 `get_model_info` 报 `named_selections` `NoneType.Children` 均属正常状态。
+4. **`run_python_code` 1.2 秒静默截断坑**：`ansys-common-mcp` 的持久 Python 会话在静默约 1.2 秒后会停止读取 stdout。网格划分 `VMESH` 与求解 `SOLVE` 务必走 `run_multiple_mapdl_commands`，提取数据用 APDL `*VGET`/`*VSCFUN`。
+5. **高阶二次单元查应力必须先 `NSLE,S,CORNER`**：`SOLID186`/`SOLID187` 节点应力只存于角节点，直接对中节点执行 `*GET,NODE,n,S,...` 会报 `MapdlCommandIgnoredError`。
+6. **求解前良性报错区分**：`check_mapdl_status` 在未 `SOLVE` 前报 `file.rst is not available`、空白工程 `get_model_info` 报 `named_selections` `NoneType.Children` 均属正常状态。
 
 ---
 

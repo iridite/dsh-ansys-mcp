@@ -78,6 +78,7 @@ test('buildServerRegistrations generates mapdl + mechanical by default and optio
   assert.deepEqual(byName['ansys-fluent'].args, ['-m', 'ansys.fluent.mcp', '--transport', 'stdio']);
   assert.equal(byName['ansys-mapdl'].env.AWP_ROOT261, 'E:\\ANSYS\\v261');
   assert.equal(byName['ansys-mapdl'].env.ANSYSLMD_LICENSE_FILE, '1055@localhost');
+  assert.equal(byName['ansys-mapdl'].env.PYTHONUNBUFFERED, '1');
 });
 
 test('bundled skill provider parses SKILL.md cleanly and exposes absolute resourceBase', async () => {
@@ -90,6 +91,7 @@ test('bundled skill provider parses SKILL.md cleanly and exposes absolute resour
   assert.equal(list[0].resourceBase.kind, 'directory');
   assert.ok(existsSync(join(list[0].resourceBase.path, 'references', 'mapdl-workflow.md')));
   assert.ok(existsSync(join(list[0].resourceBase.path, 'references', 'mechanical-workflow.md')));
+  assert.ok(existsSync(join(list[0].resourceBase.path, 'references', 'biomechanics-workflow.md')));
   assert.ok(existsSync(join(list[0].resourceBase.path, 'references', 'windows-traps-and-ops.md')));
   assert.ok(existsSync(join(list[0].resourceBase.path, 'scripts', 'ansys_health_check.ps1')));
   assert.ok(existsSync(join(list[0].resourceBase.path, 'scripts', 'cleanup_ansys_orphans.ps1')));

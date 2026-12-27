@@ -34,8 +34,11 @@ Always call the exact tool names visible in the current tool list (in DeepSeek H
    - Report actual numbers read back from the live session or `.rst` file.
 4. **Keep sessions short-lived and always disconnect cleanly**:
    - State clearly before launching a solver that it starts a local Ansys process and checks out a license.
-   - Use an isolated ASCII working directory per task (avoid spaces or non-ASCII paths).
+   - Use an isolated ASCII working directory per task on a data drive with ample free space (large 3D sparse solves generate tens of GB of temporary `.rst`/matrix files).
    - Always call `disconnect_from_mapdl` or `disconnect_from_mechanical` with **empty arguments `{}`** when finished (unless the user explicitly asks to keep the session open).
+5. **Respect verified MCP runtime constraints**:
+   - In `ansys-mapdl`, run meshing (`VMESH`) and solving (`SOLVE`) via `run_multiple_mapdl_commands` — not `run_python_code` (whose persistent Python bridge stops reading stdout after ~1.2 s of silence).
+   - Before querying nodal stresses (`*GET,NODE,n,S,...`) on quadratic elements (`SOLID186`/`SOLID187`), select corner nodes first (`NSLE,S,CORNER`) to avoid `MapdlCommandIgnoredError` on midside nodes.
 
 ## 3. First-Time Setup (If MCP Tools Are Not Yet Registered)
 
@@ -54,8 +57,9 @@ Then restart or reload DeepSeek Harness (or set `pythonPath` in the `dsh-ansys-m
 
 Load the matching reference file before running non-trivial workflows:
 
-- `references/mapdl-workflow.md` — PyMAPDL 5 base + 11 dynamic tools, APDL modeling/element/contact checklist, equilibrium and post-processing queries.
+- `references/mapdl-workflow.md` — PyMAPDL 5 base + 11 dynamic tools, APDL modeling/element/contact checklist, equilibrium and post-processing queries, and verified MCP runtime caveats.
 - `references/mechanical-workflow.md` — PyMechanical 28-tool workflow, verified Ansys 2026 R1 API quirks (`ActiveUnitSystem`, `ProductVersion`, non-English locale tree names, ASCII return rule, `disconnect_from_mechanical({})`).
+- `references/biomechanics-workflow.md` — Orthopedic (shoulder/humerus) and cranial (3-layer cortical/diploë) FEA material ranges, `SOLID187` vs `SHELL181` selection, `RBE3` physiological loading, CT-to-FEA roadmap, and verified 2026 R1 benchmarks.
 - `references/windows-traps-and-ops.md` — License service checks, `AWP_ROOT*` variables, orphan solver process boundaries, common error signatures, and recovery steps.
 
 Operational PowerShell scripts bundled with this skill:

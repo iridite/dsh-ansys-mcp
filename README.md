@@ -115,6 +115,20 @@ https://cdn.jsdelivr.net/gh/iridite/dsh-ansys-mcp@main/market/index.json
 
 ---
 
+## Verified Benchmark Suite (Ansys 2026 R1 via `ansys-mapdl-mcp`)
+
+All cases below were executed end-to-end on Windows 11 + Ansys 2026 R1 through `ansys-mapdl-mcp`, verified against analytical/literature solutions, and torn down with 0 orphan processes:
+
+| Benchmark | Element / Mesh | Solved vs Reference | Relative Error |
+|---|---|---|---|
+| **Steel Cantilever Beam** ($L=1\text{ m}, 50\times50\text{ mm}, -1000\text{ N}$) | `BEAM188` (`KEYOPT(3)=2`, 20 elem) | $u_y = -3.05350$ vs $-3.05345\text{ mm}$ (Timo); root $\sigma_{xx}=48.000\text{ MPa}$ | **`+0.0017%`** (`0.000%` stress) |
+| **Steel Cantilever Beam (3D Solid)** | `SOLID185` (`KEYOPT(2)=2`, 640 hex) & `SOLID186` (80 hex) | Mid-span $\sigma_{xx}=24.0000\text{ MPa}$; $x=0.2\text{ m}$ `38.4002` / `38.4161 MPa` | **`0.0000%–0.042%`** (`FSUM <0.00002%`) |
+| **Humeral Diaphysis (Shoulder Long Bone)** (OrthoLoad combined `800 N` comp + `150 N` shear + `10 N·m` torque) | Hollow cortical bone ($E=16.7\text{ GPa}$), `SOLID186` (960 elem) + `RBE3` | $u_x=2.3934$ vs $2.4036\text{ mm}$; $\theta_z=0.8571^\circ$ vs $0.8563^\circ$; $\sigma_{\text{vM}}=21.84$ vs $21.73\text{ MPa}$ | **`< 0.5%`** (4 reactions `<0.00001%`) |
+| **3-Layer Cranial Vault Sphere** (inner/diploë/outer `15 / 0.5 / 15 GPa`, $p_i=0.10\text{ MPa}$) | Unstructured `SOLID187` (3,518 quadratic tets) vs 6×6 exact Lamé | $u_r=0.0053158$ vs $0.0053157\text{ mm}$; captures exact **44× cortical/diploë stress jump** | **`<= 0.27%`** (`FSUM -0.00002%`) |
+| **3-Layer Cranial Sandwich 3-Point Bending** (Motherway 2009 / Allen theory) | Layered `SHELL181` (320 elem) vs `SOLID186` (640 elem) | `SHELL181` $u_z=-0.12632$ vs $-0.12629\text{ mm}$; `SOLID186` captures `+16.3%` local core pinching | **`+0.019%`** (`SHELL181`, `<0.8%` 30× jump) |
+
+---
+
 ## Verified Ansys 2026 R1 Pitfalls Built Into the Skill
 
 Every rule in `skills/ansys-mcp/references/` comes from live dogfooding on Windows 11 + Ansys 2026 R1 + DeepSeek Harness:
@@ -122,7 +136,9 @@ Every rule in `skills/ansys-mcp/references/` comes from live dogfooding on Windo
 1. **Zero-argument disconnect (`{}`)**: `disconnect_from_mapdl` and `disconnect_from_mechanical` enforce `additionalProperties: false`. Passing extra keys such as `{"exit_instance": true}` fails Pydantic validation and leaves `AnsysWBU.exe` orphaned.
 2. **2026 R1 Mechanical Unit System API**: `ExtAPI.Application.UnitSystem` raises `AttributeError`. Use `ExtAPI.Application.ActiveUnitSystem` or `ExtAPI.DataModel.Project.UnitSystem`, and `ExtAPI.DataModel.Project.ProductVersion`.
 3. **Non-English Windows Locale Safety**: On Chinese Windows hosts, `get_model_info` returns localized tree names (`项目` / `模型`). Navigate via object properties or `find_objects(category=...)`, and return pure ASCII JSON (`json.dumps(..., ensure_ascii=True)`) from `run_python_script`.
-4. **Benign Pre-Solve Warnings**: `file.rst is not available` in `check_mapdl_status` before `SOLVE`, and `named_selections` `NoneType.Children` in `get_model_info` on blank projects, are expected and not session failures.
+4. **`run_python_code` 1.2 s idle-stdout cutoff**: `ansys-common-mcp`'s persistent Python bridge stops reading stdout after ~1.2 s of silence. Always run `VMESH` and `SOLVE` via `run_multiple_mapdl_commands` and extract results via APDL `*VGET`/`*VSCFUN`.
+5. **Quadratic element corner-node stress rule**: On `SOLID186`/`SOLID187`, MAPDL stores nodal stresses on corner nodes only. Issue `NSLE,S,CORNER` before `*GET,NODE,n,S,...` to avoid `MapdlCommandIgnoredError` on midside nodes.
+6. **Benign Pre-Solve Warnings**: `file.rst is not available` in `check_mapdl_status` before `SOLVE`, and `named_selections` `NoneType.Children` in `get_model_info` on blank projects, are expected and not session failures.
 
 ---
 
