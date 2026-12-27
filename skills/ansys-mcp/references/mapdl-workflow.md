@@ -1,0 +1,52 @@
+# PyMAPDL MCP Workflow (`ansys-mapdl`)
+
+## 1. Tool Inventory and Dynamic Loading
+
+Before a MAPDL session is active, `ansys-mapdl` exposes 5 base tools:
+
+- `check_mapdl_installed` — confirms local MAPDL executable paths (`ansys261.exe`, `ansys252.exe`, etc.).
+- `list_mapdl_instances` — lists running gRPC MAPDL instances.
+- `launch_mapdl_session` — launches a new MAPDL gRPC instance and connects to it.
+- `connect_to_mapdl` — attaches to an existing gRPC MAPDL instance (`ip`, `port`).
+- `get_guidelines_for` — built-in server guidance.
+
+Immediately after `launch_mapdl_session` or `connect_to_mapdl` succeeds, PyMAPDL MCP emits `tools/list_changed` and exposes 11 additional session tools (16 total):
+
+- Inspection: `check_mapdl_status`, `screenshot`, `custom_plot`
+- Execution: `run_mapdl_command`, `run_multiple_mapdl_commands`, `run_python_code`
+- Files & results: `upload_file`, `download_file`, `resume_model`, `open_results`
+- Teardown: `disconnect_from_mapdl`
+
+## 2. Standard Session Lifecycle
+
+1. **Preflight**: call `check_mapdl_installed` (first run) or `list_mapdl_instances` (when attaching).
+2. **Launch with an isolated ASCII working directory**:
+   ```json
+   {
+     "nproc": 1,
+     "run_location": "C:\\temp\\ansys_runs\\case_name"
+   }
+   ```
+   Increase `nproc` only when mesh size warrants it and HPC license capacity permits.
+3. **Build and solve**:
+   - Prefer `run_multiple_mapdl_commands` (`commands: [...]`) for deterministic batch APDL modeling and solving.
+   - Prefer `run_python_code` for structured result extraction, parameter sweeps, or computing analytical-vs-FEM comparisons. In `run_python_code`, the `mapdl` object is pre-bound and `print(...)` output is returned in `stdout`.
+4. **Verify status**: `check_mapdl_status` returns structured JSON plus a viewport PNG. Before running `SOLVE`, `post_processing.error` reporting that `file.rst` is not available is normal and not a fault.
+5. **Teardown**: call `disconnect_from_mapdl` with **empty arguments `{}`** (`additionalProperties: false`). For sessions started by `launch_mapdl_session`, this cleanly shuts down the MAPDL process.
+
+## 3. Modeling, Meshing, and Verification Discipline
+
+### Element selection (choose the simplest valid idealization)
+- **Slender members**: `BEAM188` (2-node 3D Timoshenko beam) with `SECTYPE` / `SECDATA`; refine along the span (e.g., 10+ elements per span) and account for shear deformation when $L/h < 10$.
+- **Thin-walled plates/shells**: `SHELL181` (4-node) or `SHELL281` (8-node) with `SECTYPE,id,SHELL` + `SECDATA,thickness`.
+- **Axisymmetric / 2D plane**: `PLANE182` / `PLANE183` with `KEYOPT(3)` set explicitly (`0` plane stress, `1` axisymmetric around global Y with $X \ge 0$, `2` plane strain, `3` plane stress with thickness).
+- **3D solids**:
+  - Mapped hex meshes: `SOLID185` (set `KEYOPT,id,2,2` enhanced strain for bending-dominated models to avoid shear locking and under-predicted surface bending stress) or quadratic `SOLID186`.
+  - Free tet meshes on complex geometry: quadratic `SOLID187` (`MSHAPE,1,3D` + `MSHKEY,0`); avoid linear tetrahedra for stress accuracy.
+- **Surface-to-surface contact**: `TARGE170` (target, stiffer/coarser side) + `CONTA174` (contact, softer/finer side) sharing a real constant set; inspect initial contact status (`CNCHECK`) before solving.
+
+### Post-solve verification checklist
+1. **Unit consistency**: verify geometry, `MP,EX`, `SECDATA`, pressures, and forces share one consistent unit system.
+2. **Equilibrium check**: in `/POST1`, select constrained nodes (`NSEL,S,...`), run `FSUM`, and confirm reaction forces/moments balance applied loads within numerical tolerance.
+3. **Analytical or mesh-refinement check**: compare peak displacement and stress against closed-form estimates when available; for stress-critical models, run at least one mesh refinement check.
+4. **Solver diagnostics**: inspect output for `*** ERROR ***`, large pivot ratios, rigid-body motion warnings, or unconverged substeps before reporting numbers.

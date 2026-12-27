@@ -1,0 +1,83 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Ansys MCP for DeepSeek Harness",
+    "zh": "DeepSeek Harness Ansys MCP 插件源"
+  },
+  "description": {
+    "en": "Official PyMAPDL & PyMechanical MCP bundle and FEA engineering skill for DeepSeek Harness.",
+    "zh": "适用于 DeepSeek Harness 的官方 PyMAPDL 与 PyMechanical MCP 插件包及有限元工程技能。"
+  },
+  "metadata": {
+    "categories": {
+      "cae": {
+        "title": {
+          "en": "CAE & Simulation",
+          "zh": "工程仿真与 CAE"
+        }
+      }
+    },
+    "labels": {
+      "mcp": {
+        "title": {
+          "en": "MCP",
+          "zh": "MCP 工具"
+        }
+      },
+      "skill": {
+        "title": {
+          "en": "Skill",
+          "zh": "工程技能"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-ansys-mcp",
+      "title": {
+        "en": "Ansys MCP (MAPDL & Mechanical)",
+        "zh": "Ansys MCP（MAPDL 与 Mechanical）"
+      },
+      "description": {
+        "en": "Connect official PyMAPDL and PyMechanical MCP servers with auto-detection, FEA verification guardrails, and Ansys 2026 R1 runbooks.",
+        "zh": "接入官方 PyMAPDL 与 PyMechanical MCP 服务，支持本机环境自动探测、有限元工程校验规范与 2026 R1 避坑手册。"
+      },
+      "icon": "https://raw.githubusercontent.com/iridite/dsh-ansys-mcp/main/assets/icon-180.png",
+      "repository": {
+        "url": "https://github.com/iridite/dsh-ansys-mcp"
+      },
+      "metadata": {
+        "category": "cae",
+        "keywords": [
+          "ansys",
+          "mapdl",
+          "pymapdl",
+          "mechanical",
+          "pymechanical",
+          "fea",
+          "cae",
+          "mcp",
+          "skill"
+        ],
+        "labels": [
+          "mcp",
+          "skill"
+        ]
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1798384800,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.1",
+            "node": ">=20.0.0"
+          }
+        }
+      ]
+    }
+  ]
+}

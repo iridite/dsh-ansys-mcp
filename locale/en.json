@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Ansys MCP (MAPDL & Mechanical)",
+    "description": "Connect official PyMAPDL and PyMechanical MCP servers with auto-detection, FEA verification guardrails, and Ansys 2026 R1 runbooks.",
+    "detail": "docs/DETAIL.md"
+  }
+}

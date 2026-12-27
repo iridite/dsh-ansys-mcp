@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Ansys MCP（MAPDL 与 Mechanical）",
+    "description": "接入官方 PyMAPDL 与 PyMechanical MCP 服务，支持本机环境自动探测、有限元工程校验规范与 2026 R1 避坑手册。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

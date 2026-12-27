@@ -1,0 +1,72 @@
+{
+  "name": "dsh-ansys-mcp",
+  "version": "0.1.0",
+  "description": "Ansys PyMAPDL & PyMechanical MCP servers plus battle-tested FEA engineering skills and Windows diagnostics for DeepSeek Harness.",
+  "type": "module",
+  "license": "MIT",
+  "author": "iridite",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/iridite/dsh-ansys-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/iridite/dsh-ansys-mcp/issues"
+  },
+  "homepage": "https://github.com/iridite/dsh-ansys-mcp#readme",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "deepseek-harness",
+    "cordis",
+    "ansys",
+    "pyansys",
+    "mapdl",
+    "pymapdl",
+    "mechanical",
+    "pymechanical",
+    "fea",
+    "cae",
+    "mcp",
+    "skill"
+  ],
+  "main": "./index.js",
+  "icon": "./assets/icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./skills/*": "./skills/*",
+    "./assets/*": "./assets/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "src/**/*.js",
+    "cordis.patch.yml",
+    "skills/**/*",
+    "locale/*.json",
+    "docs/*.md",
+    "assets/icon.svg",
+    "assets/icon-180.png",
+    "README.md",
+    "README.zh.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0",
+    "dsh": ">=0.2.2-rc.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "check": "node --check index.js src/detect.js src/skill-provider.js",
+    "test": "node --test test/*.test.mjs"
+  }
+}
