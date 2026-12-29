@@ -29,15 +29,19 @@
 
 ---
 
-## Live Verification & Screenshots
+## Live Verification & 3D FEA Contour Results
 
-### 1. Real Ansys 2026 R1 PyMAPDL Cantilever Solve (`<0.01%` vs Analytical)
+### 1. Real Ansys 2026 R1 3D Finite Element Stress & Deformation Contours
+
+<p align="center">
+  <img src="docs/overviews/fig01-ansys-fea-results-plate.png" alt="Real Ansys 2026 R1 3D FEA stress and deformation contours: cantilever SOLID186, humerus SOLID186, 3-layer cranial dome SOLID187, and cranial sandwich SOLID186" width="100%" />
+</p>
+
+### 2. PyMAPDL Live Solve Log & Built-in Windows Health Check
 
 <p align="center">
   <img src="assets/screenshot-live-solve.png" alt="Live PyMAPDL 2026 R1 cantilever beam solve through DeepSeek Harness McpClientHost" width="100%" />
 </p>
-
-### 2. Built-in Windows Health Check, Live Harness Hosting & Zero-Orphan Teardown
 
 <p align="center">
   <img src="assets/screenshot-health-check.png" alt="PowerShell ansys_health_check.ps1 and DeepSeek Harness Skill + MCP verification" width="100%" />

@@ -29,15 +29,19 @@
 
 ---
 
-## 实测效果与运行截图
+## 实测三维有限元云图与运行截图
 
-### 1. Ansys 2026 R1 PyMAPDL 悬臂梁静力实测（与解析解误差 `<0.01%`）
+### 1. Ansys 2026 R1 四组三维有限元实测应力与变形云图
+
+<p align="center">
+  <img src="docs/overviews/fig01-ansys-fea-results-plate.png" alt="Ansys 2026 R1 四组三维有限元算例实测应力与变形云图：悬臂梁、肩部肱骨干、颅骨三层球壳、颅骨夹芯三点弯" width="100%" />
+</p>
+
+### 2. PyMAPDL 求解日志与 Windows 一键体检验收
 
 <p align="center">
   <img src="assets/screenshot-live-solve.png" alt="DeepSeek Harness 经 McpClientHost 实测 PyMAPDL 2026 R1 悬臂梁求解与支反力核对" width="100%" />
 </p>
-
-### 2. Windows 一键体检、Harness 进程托管与零残留断连验证
 
 <p align="center">
   <img src="assets/screenshot-health-check.png" alt="PowerShell ansys_health_check.ps1 与 DeepSeek Harness Skill/MCP 联合验收" width="100%" />
