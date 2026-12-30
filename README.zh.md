@@ -17,7 +17,8 @@
 [![Tests](https://img.shields.io/badge/Tests-7%2F7_通过-22C55E?style=flat-square)](test/plugin.test.mjs)
 
 <p>
-  <img src="assets/not-backed-by-y.png" alt="Not Backed by Y" height="30" />
+  <img src="assets/not-backed-by-y.png" alt="Not Backed by Y" height="30" />&nbsp;&nbsp;
+  <img src="assets/deepseek-thinking.png" alt="思考中... 我操，用户彻底怒了" height="36" />
 </p>
 
 <h3>
