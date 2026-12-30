@@ -16,6 +16,10 @@
 [![DSH Bundle](https://img.shields.io/badge/DSH_Bundle-Format_1_Ready-34D399?style=flat-square)](market/index.json)
 [![Tests](https://img.shields.io/badge/Tests-7%2F7_Passing-22C55E?style=flat-square)](test/plugin.test.mjs)
 
+<p>
+  <img src="assets/not-backed-by-y.png" alt="Not Backed by Y" height="30" />
+</p>
+
 <h3>
   English &nbsp;|&nbsp; <a href="README.zh.md">简体中文</a>
 </h3>
